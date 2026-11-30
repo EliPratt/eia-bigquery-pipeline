@@ -1,0 +1,33 @@
+variable "project_id" {
+  description = "GCP project ID to deploy into."
+  type        = string
+}
+
+variable "region" {
+  description = "Region for Cloud Run, Scheduler and the GCS bucket."
+  type        = string
+  default     = "us-central1"
+}
+
+variable "bq_location" {
+  description = "BigQuery dataset location. Must be US to join bigquery-public-data.ghcn_d."
+  type        = string
+  default     = "US"
+}
+
+variable "billing_account_id" {
+  description = "Billing account ID (XXXXXX-XXXXXX-XXXXXX) for the budget alert."
+  type        = string
+}
+
+variable "budget_amount_usd" {
+  description = "Monthly budget that triggers alert emails at 50%, 90% and 100%."
+  type        = number
+  default     = 10
+}
+
+variable "raw_retention_days" {
+  description = "Days before raw files move to Coldline storage."
+  type        = number
+  default     = 90
+}

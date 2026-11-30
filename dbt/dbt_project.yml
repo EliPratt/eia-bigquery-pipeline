@@ -1,0 +1,20 @@
+name: grid_demand
+version: "0.1.0"
+profile: grid_demand
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+
+models:
+  grid_demand:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  grid_demand:
+    +schema: ref

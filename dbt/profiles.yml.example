@@ -1,0 +1,12 @@
+# Copy to dbt/profiles.yml (gitignored) and run dbt with --profiles-dir dbt.
+grid_demand:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth            # uses `gcloud auth application-default login`
+      project: "{{ env_var('GOOGLE_CLOUD_PROJECT') }}"
+      dataset: staging         # fallback only; models set their own schema
+      location: US
+      threads: 4
+      maximum_bytes_billed: 10000000000   # 10 GB cap per query

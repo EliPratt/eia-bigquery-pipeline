@@ -12,6 +12,8 @@ Design choices for this pipeline and why they were made. Add an entry when you m
 6. [dbt Core over Dataform](#6-dbt-core-over-dataform)
 7. [BigQuery ML ARIMA_PLUS for forecasting](#7-bigquery-ml-arima_plus-for-forecasting)
 8. [Required partition filters on stored tables](#8-required-partition-filters-on-stored-tables)
+9. [Keep the API key out of every error message](#9-keep-the-api-key-out-of-every-error-message)
+10. [Offset paging with a full sort order](#10-offset-paging-with-a-full-sort-order)
 
 ---
 
@@ -71,3 +73,17 @@ Decision: Every stored table is date-partitioned with `require_partition_filter 
 Why: An unfiltered query fails instead of quietly scanning all history and running up the bill.
 Trade-off: Ad hoc queries always need a date filter, which is occasionally annoying.
 Alternatives considered: Rely on budget alerts alone.
+
+## 9. Keep the API key out of every error message
+
+Decision: `fetch_eia` raises its own `EiaError` with the status code and offset only, re-raised `from None`; the retry adapter uses `raise_on_status=False`
+Why: EIA takes the key in the query string. `requests` and urllib3 put the full URL in their error messages, and a chained traceback would print it again. Cloud Run sends all of that to Cloud Logging.
+Trade-off: Errors carry less detail. To debug, reproduce the request by hand.
+Alternatives considered: Scrubbing the key out of messages with a regex (easy to miss a path).
+
+## 10. Offset paging with a full sort order
+
+Decision: Page with `offset`/`length` (5,000 rows max per request) and sort by `period`, `respondent`, `type`
+Why: Offset paging is only safe when every row has a fixed position. Without a total order, rows can shift between requests and get skipped or repeated.
+Trade-off: Sorting may make EIA's queries slightly slower. If EIA publishes new rows mid-paging, a page boundary can still shift; the 48-hour re-pull and the MERGE downstream absorb that.
+Alternatives considered: One request per region (no paging, but about 60x the requests per run).

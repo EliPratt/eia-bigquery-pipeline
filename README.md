@@ -15,7 +15,7 @@ The full plan is in the Grid Demand Pipeline Plan doc. Design choices are in [DE
 ## Status
 
 - [x] Phase 1 scaffold: Terraform written, not yet applied
-- [ ] Phase 2: EIA fetch (`ingest/main.py: fetch_eia`), Cloud Run job + Scheduler in Terraform
+- [x] Phase 2: EIA fetch with paging and retries, Cloud Run job + Scheduler in Terraform (not yet run against the live API)
 - [ ] Phase 3: GCS to `raw.eia_demand` load
 - [ ] Phase 4: dbt staging + MERGE mart
 - [ ] Phase 5: backfill 2019 to now
@@ -48,6 +48,28 @@ Add the EIA key to Secret Manager. Terraform creates the secret but not its valu
 
 ```bash
 printf '%s' "$EIA_API_KEY" | gcloud secrets versions add eia-api-key --data-file=-
+```
+
+## Deploy the ingest job
+
+Build and push the image (tag each build; don't reuse tags):
+
+```bash
+gcloud builds submit ingest --tag us-central1-docker.pkg.dev/$GOOGLE_CLOUD_PROJECT/grid-pipeline/ingest:v1
+```
+
+Set `ingest_image` in `terraform.tfvars` to that URI, then `terraform apply`. This creates the Cloud Run job, a scheduler service account and the hourly trigger (minute 15, UTC).
+
+Run one small window by hand before trusting the schedule:
+
+```bash
+gcloud run jobs execute eia-ingest --region us-central1 --wait --args="--start=2024-01-01T00,--end=2024-01-01T06"
+```
+
+Then check the file landed:
+
+```bash
+gcloud storage ls -l gs://$GOOGLE_CLOUD_PROJECT-grid-raw/raw/eia/dt=2024-01-01/
 ```
 
 ## Local development

@@ -66,7 +66,7 @@ resource "google_bigquery_dataset" "layers" {
 
 resource "google_service_account" "pipeline" {
   account_id   = "grid-pipeline"
-  display_name = "Grid demand pipeline (ingest + dbt)"
+  display_name = "EIA BigQuery pipeline (ingest + dbt)"
 }
 
 resource "google_storage_bucket_iam_member" "pipeline_raw_writer" {
@@ -123,7 +123,7 @@ resource "google_artifact_registry_repository" "images" {
 
 resource "google_billing_budget" "monthly" {
   billing_account = var.billing_account_id
-  display_name    = "grid-demand-pipeline monthly"
+  display_name    = "eia-bigquery-pipeline monthly"
 
   budget_filter {
     projects = ["projects/${data.google_project.this.number}"]

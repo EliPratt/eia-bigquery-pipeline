@@ -1,4 +1,4 @@
-# Grid demand pipeline
+# EIA BigQuery pipeline
 
 Hourly US electricity demand from the EIA API, landed in GCS, loaded into BigQuery, joined with NOAA weather, modeled in dbt and forecast with BigQuery ML.
 

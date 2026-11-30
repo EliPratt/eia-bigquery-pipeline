@@ -1,8 +1,9 @@
-"""Cloud Run job: pull one time window of EIA hourly demand and land it in GCS.
+"""Cloud Run job: pull one time window of EIA hourly demand, land it in GCS, load it to BigQuery.
 
 The same entry point serves hourly runs (no args: the trailing 48 hours) and
 backfills (explicit --start/--end). Object names depend only on the window, so
-re-running a window overwrites its file instead of duplicating it.
+re-running a window overwrites its file, and the load replaces that file's rows
+in raw.eia_demand instead of duplicating them.
 
 Env vars:
     EIA_API_KEY   injected from Secret Manager (eia-api-key) by Cloud Run
@@ -118,12 +119,62 @@ def fetch_eia(
             return rows
 
 
-def write_raw(bucket_name: str, window: Window, rows: list[dict]) -> str:
+RAW_TABLE = "raw.eia_demand"
+
+
+def to_records(rows: list[dict], window: Window, uri: str, ingested_at: datetime) -> list[dict]:
+    """Shape EIA rows for raw.eia_demand.
+
+    Values stay exactly as EIA sent them (strings, nulls); staging casts them.
+    Hyphens become underscores because BigQuery column names can't contain them.
+    """
+    lineage = {
+        "_window_start": window.start.isoformat(),
+        "_source_uri": uri,
+        "_ingested_at": ingested_at.isoformat(),
+    }
+    return [{k.replace("-", "_"): v for k, v in row.items()} | lineage for row in rows]
+
+
+def load_raw(bq, window: Window, uri: str) -> int:
+    """Load one GCS file into raw.eia_demand, replacing any earlier load of that file.
+
+    Delete-then-append keeps reruns and backfills from doubling rows. The two
+    steps aren't atomic: if the load fails after the delete, that file's rows are
+    missing until the job's retry reloads them from GCS.
+    """
+    from google.cloud import bigquery
+
+    delete = bq.query(
+        f"DELETE FROM `{RAW_TABLE}` WHERE _window_start = @window_start AND _source_uri = @uri",
+        job_config=bigquery.QueryJobConfig(
+            query_parameters=[
+                bigquery.ScalarQueryParameter("window_start", "TIMESTAMP", window.start),
+                bigquery.ScalarQueryParameter("uri", "STRING", uri),
+            ]
+        ),
+    )
+    delete.result()
+
+    load = bq.load_table_from_uri(
+        uri,
+        RAW_TABLE,
+        job_config=bigquery.LoadJobConfig(
+            source_format=bigquery.SourceFormat.NEWLINE_DELIMITED_JSON,
+            write_disposition=bigquery.WriteDisposition.WRITE_APPEND,
+            autodetect=False,  # use the table's schema (terraform/schemas/eia_demand.json)
+            ignore_unknown_values=False,
+        ),
+    )
+    return load.result().output_rows
+
+
+def write_raw(bucket_name: str, window: Window, records: list[dict]) -> str:
     from google.cloud import storage  # imported here so tests don't need GCP libs
 
     blob = storage.Client().bucket(bucket_name).blob(window.object_path())
     blob.upload_from_string(
-        "\n".join(json.dumps(r) for r in rows),  # newline-delimited JSON for bq load
+        "\n".join(json.dumps(r) for r in records),  # newline-delimited JSON for bq load
         content_type="application/x-ndjson",
     )
     return f"gs://{bucket_name}/{blob.name}"
@@ -143,8 +194,21 @@ def main(argv: list[str] | None = None) -> None:
         return
 
     rows = fetch_eia(window, os.environ["EIA_API_KEY"])
-    uri = write_raw(os.environ["RAW_BUCKET"], window, rows)
-    print(f"wrote {len(rows)} rows to {uri}")
+    if not rows:
+        # Skip the delete-then-load too: an empty response must not wipe good data.
+        print(f"EIA returned no rows for {window.object_path()}; nothing written or loaded")
+        return
+
+    bucket = os.environ["RAW_BUCKET"]
+    uri = f"gs://{bucket}/{window.object_path()}"
+    records = to_records(rows, window, uri, datetime.now(UTC))
+    write_raw(bucket, window, records)
+    print(f"wrote {len(records)} rows to {uri}")
+
+    from google.cloud import bigquery
+
+    loaded = load_raw(bigquery.Client(), window, uri)
+    print(f"loaded {loaded} rows into {RAW_TABLE}")
 
 
 if __name__ == "__main__":

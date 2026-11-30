@@ -148,5 +148,3 @@ resource "google_billing_budget" "monthly" {
 
   depends_on = [google_project_service.apis]
 }
-
-# Phase 2 adds: google_cloud_run_v2_job (ingest) and google_cloud_scheduler_job.

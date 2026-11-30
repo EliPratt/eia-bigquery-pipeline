@@ -26,6 +26,18 @@ variable "budget_amount_usd" {
   default     = 10
 }
 
+variable "ingest_image" {
+  description = "Full image URI for the ingest job. Leave empty until the image is pushed."
+  type        = string
+  default     = ""
+}
+
+variable "ingest_schedule" {
+  description = "Cron (UTC) for the ingest job. Minute 15 gives EIA time to publish the hour."
+  type        = string
+  default     = "15 * * * *"
+}
+
 variable "raw_retention_days" {
   description = "Days before raw files move to Coldline storage."
   type        = number

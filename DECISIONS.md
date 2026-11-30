@@ -14,6 +14,8 @@ Design choices for this pipeline and why they were made. Add an entry when you m
 8. [Required partition filters on stored tables](#8-required-partition-filters-on-stored-tables)
 9. [Keep the API key out of every error message](#9-keep-the-api-key-out-of-every-error-message)
 10. [Offset paging with a full sort order](#10-offset-paging-with-a-full-sort-order)
+11. [Load to BigQuery inside the ingest job](#11-load-to-bigquery-inside-the-ingest-job)
+12. [Keep every pull in raw, replaced per file](#12-keep-every-pull-in-raw-replaced-per-file)
 
 ---
 
@@ -87,3 +89,18 @@ Decision: Page with `offset`/`length` (5,000 rows max per request) and sort by `
 Why: Offset paging is only safe when every row has a fixed position. Without a total order, rows can shift between requests and get skipped or repeated.
 Trade-off: Sorting may make EIA's queries slightly slower. If EIA publishes new rows mid-paging, a page boundary can still shift; the 48-hour re-pull and the MERGE downstream absorb that.
 Alternatives considered: One request per region (no paging, but about 60x the requests per run).
+
+## 11. Load to BigQuery inside the ingest job
+
+Decision: The ingest job loads its own GCS file into `raw.eia_demand` right after writing it
+Why: One process and one log per run. If the load fails, the job fails and Cloud Run retries the whole thing.
+Trade-off: Ingest and load can't be scaled or retried separately, and the job needs BigQuery permissions as well as GCS.
+Alternatives considered: GCS event to Eventarc to a separate loader (two more services to run for one file an hour); BigQuery Data Transfer Service from GCS (no code, but harder to point at one specific file).
+
+## 12. Keep every pull in raw, replaced per file
+
+Decision: `raw.eia_demand` keeps every row from every pull. A rerun of the same window deletes that file's rows (matched on `_window_start` and `_source_uri`) and loads them again. Partitioned by `_window_start`, columns stored as strings.
+Why: The hourly 48-hour re-pull means each hour lands about 48 times. Keeping all of them gives a history of EIA's revisions for free, and staging picks the latest. Partitioning by window start puts every row of a file in one partition, so the delete reads one day of data, not the whole table. Strings keep raw exactly as EIA sent it, so a bad value fails in staging instead of rejecting the load.
+Trade-off: Raw is about 48x the size of the clean data (still small). Delete then load isn't atomic: if the load fails, that file's rows are missing until the retry. GCS still has the file, so nothing is lost.
+Alternatives considered: Append-only with no delete (reruns and backfills would double rows); load to a temp table and MERGE (atomic, but more code and a second table); partition expiration to cap size (not needed yet).
+

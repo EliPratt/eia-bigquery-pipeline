@@ -8,15 +8,16 @@ The full plan is in the Grid Demand Pipeline Plan doc. Design choices are in [DE
 
 | Path | What it is | Built in phase |
 | --- | --- | --- |
-| `terraform/` | Bucket, BigQuery datasets, service account, secret, image registry, budget alert | 1 |
-| `ingest/` | Cloud Run job that pulls an EIA time window and writes NDJSON to GCS | 2 |
+| `terraform/` | Bucket, BigQuery datasets, service account, secret, image registry, budget alert; ingest job + scheduler; `raw.eia_demand` table | 1, 2, 3 |
+| `terraform/schemas/` | Table schemas, shared by Terraform and checked by the ingest tests | 3 |
+| `ingest/` | Cloud Run job that pulls an EIA time window, writes NDJSON to GCS and loads it into `raw.eia_demand` | 2, 3 |
 | `dbt/` | Staging and mart models, tests, region-to-station seed | 4, 6 |
 
 ## Status
 
 - [x] Phase 1 scaffold: Terraform written, not yet applied
 - [x] Phase 2: EIA fetch with paging and retries, Cloud Run job + Scheduler in Terraform (not yet run against the live API)
-- [ ] Phase 3: GCS to `raw.eia_demand` load
+- [x] Phase 3: GCS to `raw.eia_demand` load, replace-by-file so reruns don't double rows (not yet run against GCP)
 - [ ] Phase 4: dbt staging + MERGE mart
 - [ ] Phase 5: backfill 2019 to now
 - [ ] Phase 6: NOAA join
@@ -71,6 +72,16 @@ Then check the file landed:
 ```bash
 gcloud storage ls -l gs://$GOOGLE_CLOUD_PROJECT-grid-raw/raw/eia/dt=2024-01-01/
 ```
+
+And that it loaded. Expect one row per region × type × hour, with every row pointing at that file:
+
+```bash
+bq query --use_legacy_sql=false 'SELECT COUNT(*) AS n_rows, COUNT(DISTINCT respondent) AS regions, MIN(period) AS first_hour, MAX(period) AS last_hour, ANY_VALUE(_source_uri) AS file FROM raw.eia_demand WHERE _window_start = "2024-01-01 00:00:00 UTC"'
+```
+
+Run the same execute command again: `n_rows` should not change. That confirms a rerun replaces the file's rows instead of adding to them.
+
+If the load fails on an unknown field, EIA's response has a column the schema doesn't. Add it to `terraform/schemas/eia_demand.json`, `terraform apply`, and rerun.
 
 ## Local development
 

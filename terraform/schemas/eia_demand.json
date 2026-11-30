@@ -1,0 +1,12 @@
+[
+  {"name": "period", "type": "STRING", "mode": "REQUIRED", "description": "Hour as EIA sends it, UTC, YYYY-MM-DDTHH"},
+  {"name": "respondent", "type": "STRING", "mode": "REQUIRED", "description": "Balancing authority code, e.g. ERCO"},
+  {"name": "respondent_name", "type": "STRING", "mode": "NULLABLE"},
+  {"name": "type", "type": "STRING", "mode": "REQUIRED", "description": "D demand, DF forecast, NG net generation, TI interchange"},
+  {"name": "type_name", "type": "STRING", "mode": "NULLABLE"},
+  {"name": "value", "type": "STRING", "mode": "NULLABLE", "description": "As sent; cast in staging"},
+  {"name": "value_units", "type": "STRING", "mode": "NULLABLE"},
+  {"name": "_window_start", "type": "TIMESTAMP", "mode": "REQUIRED", "description": "Start of the ingest window this row was pulled in. Partition column"},
+  {"name": "_source_uri", "type": "STRING", "mode": "REQUIRED", "description": "GCS file the row was loaded from"},
+  {"name": "_ingested_at", "type": "TIMESTAMP", "mode": "REQUIRED", "description": "When the ingest job pulled the row"}
+]

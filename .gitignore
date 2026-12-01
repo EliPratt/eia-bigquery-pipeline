@@ -9,7 +9,6 @@ dbt/profiles.yml
 .terraform/
 *.tfstate
 *.tfstate.*
-.terraform.lock.hcl
 crash.log
 
 # Python

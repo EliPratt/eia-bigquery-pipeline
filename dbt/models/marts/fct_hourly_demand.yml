@@ -1,0 +1,35 @@
+version: 2
+
+# The table requires a partition filter. These tests use a constant one that
+# covers all history; the table is small (about 650k rows a year).
+
+models:
+  - name: fct_hourly_demand
+    description: >
+      One row per region per hour, with the latest revision EIA published for
+      each series. Includes BAs, regions and US48; join ref.eia_regions and
+      filter on region_type before summing.
+    columns:
+      - name: region
+        data_tests:
+          - not_null:
+              config: { where: "period_utc >= timestamp('2000-01-01')" }
+          - relationships:
+              arguments:
+                to: ref('eia_regions')
+                field: region
+              config: { where: "period_utc >= timestamp('2000-01-01')" }
+      - name: period_utc
+        data_tests:
+          - not_null:
+              config: { where: "period_utc >= timestamp('2000-01-01')" }
+      - name: period_local
+        data_tests:
+          - not_null:
+              config: { where: "period_utc >= timestamp('2000-01-01')" }
+      - name: demand_mwh
+      - name: demand_forecast_mwh
+      - name: net_generation_mwh
+      - name: total_interchange_mwh
+      - name: _ingested_at
+        description: When the newest pull behind this row was taken.

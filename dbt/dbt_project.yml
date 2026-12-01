@@ -18,3 +18,13 @@ models:
 seeds:
   grid_demand:
     +schema: ref
+    eia_regions:
+      +column_types:
+        is_generation_only: bool
+        is_active: bool
+
+vars:
+  # How many days of ingest windows the incremental mart re-reads each run.
+  # Hourly ingest re-pulls 48h, so 3 days leaves a day of slack if dbt misses
+  # runs. Raise it for one run to catch up: --vars '{lookback_days: 30}'
+  lookback_days: 3

@@ -1,0 +1,28 @@
+version: 2
+
+seeds:
+  - name: eia_regions
+    description: >
+      Every US code EIA reports under: balancing authorities, the 13 regions they
+      roll up to, and US48. Built from the BAs and Regions sheets of EIA's
+      EIA930_Reference_Tables.xlsx. time_zone maps EIA's label to an IANA zone;
+      EIA's "Arizona" means Mountain Standard Time all year, even for BAs
+      outside Arizona.
+    columns:
+      - name: region
+        data_tests: [unique, not_null]
+      - name: region_type
+        description: balancing_authority, region, or country (US48 only). Sum only one type, or you double-count.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [balancing_authority, region, country]
+      - name: parent_region
+        description: The region a BA rolls up to; US48 for regions; empty for US48.
+      - name: time_zone
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [America/New_York, America/Chicago, America/Denver, America/Los_Angeles, America/Phoenix]

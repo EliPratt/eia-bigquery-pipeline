@@ -1,0 +1,87 @@
+region,region_name,region_type,parent_region,eia_time_zone,time_zone,is_generation_only,is_active
+AEC,PowerSouth Energy Cooperative,balancing_authority,SE,Central,America/Chicago,False,False
+AECI,"Associated Electric Cooperative, Inc.",balancing_authority,MIDW,Central,America/Chicago,False,True
+AVA,Avista Corporation,balancing_authority,NW,Pacific,America/Los_Angeles,False,True
+AVRN,"Avangrid Renewables, LLC",balancing_authority,NW,Pacific,America/Los_Angeles,True,True
+AZPS,Arizona Public Service Company,balancing_authority,SW,Arizona,America/Phoenix,False,True
+BANC,Balancing Authority of Northern California,balancing_authority,CAL,Pacific,America/Los_Angeles,False,True
+BHBA,Black Hills Energy,balancing_authority,NW,Mountain,America/Denver,False,True
+BPAT,Bonneville Power Administration,balancing_authority,NW,Pacific,America/Los_Angeles,False,True
+CAL,California,region,US48,Pacific,America/Los_Angeles,False,True
+CAR,Carolinas,region,US48,Eastern,America/New_York,False,True
+CENT,Central,region,US48,Central,America/Chicago,False,True
+CHPD,Public Utility District No. 1 of Chelan County,balancing_authority,NW,Pacific,America/Los_Angeles,False,True
+CISO,California Independent System Operator,balancing_authority,CAL,Pacific,America/Los_Angeles,False,True
+CPLE,Duke Energy Progress East,balancing_authority,CAR,Eastern,America/New_York,False,True
+CPLW,Duke Energy Progress West,balancing_authority,CAR,Eastern,America/New_York,False,True
+DEAA,"Arlington Valley, LLC",balancing_authority,SW,Arizona,America/Phoenix,True,True
+DOPD,PUD No. 1 of Douglas County,balancing_authority,NW,Pacific,America/Los_Angeles,False,True
+DUK,Duke Energy Carolinas,balancing_authority,CAR,Eastern,America/New_York,False,True
+EEI,"Electric Energy, Inc.",balancing_authority,MIDW,Central,America/Chicago,True,False
+EPE,El Paso Electric Company,balancing_authority,SW,Arizona,America/Phoenix,False,True
+ERCO,"Electric Reliability Council of Texas, Inc.",balancing_authority,TEX,Central,America/Chicago,False,True
+FLA,Florida,region,US48,Eastern,America/New_York,False,True
+FMPP,Florida Municipal Power Pool,balancing_authority,FLA,Eastern,America/New_York,False,True
+FPC,"Duke Energy Florida, Inc.",balancing_authority,FLA,Eastern,America/New_York,False,True
+FPL,Florida Power & Light Co.,balancing_authority,FLA,Eastern,America/New_York,False,True
+GCPD,"Public Utility District No. 2 of Grant County, Washington",balancing_authority,NW,Pacific,America/Los_Angeles,False,True
+GLHB,GridLiance,balancing_authority,MIDW,Central,America/Chicago,True,False
+GRID,"Gridforce Energy Management, LLC",balancing_authority,NW,Pacific,America/Los_Angeles,True,True
+GRIF,"Griffith Energy, LLC",balancing_authority,SW,Arizona,America/Phoenix,True,False
+GRMA,"Gila River Power, LLC",balancing_authority,SW,Arizona,America/Phoenix,True,False
+GVL,Gainesville Regional Utilities,balancing_authority,FLA,Eastern,America/New_York,False,True
+GWA,"NaturEner Power Watch, LLC",balancing_authority,NW,Mountain,America/Denver,True,True
+HGMA,"New Harquahala Generating Company, LLC",balancing_authority,SW,Arizona,America/Phoenix,True,False
+HST,City of Homestead,balancing_authority,FLA,Eastern,America/New_York,False,True
+IID,Imperial Irrigation District,balancing_authority,CAL,Pacific,America/Los_Angeles,False,True
+IPCO,Idaho Power Company,balancing_authority,NW,Pacific,America/Los_Angeles,False,True
+ISNE,ISO New England,balancing_authority,NE,Eastern,America/New_York,False,True
+JEA,JEA,balancing_authority,FLA,Eastern,America/New_York,False,True
+LDWP,Los Angeles Department of Water and Power,balancing_authority,CAL,Pacific,America/Los_Angeles,False,True
+LGEE,Louisville Gas and Electric Company and Kentucky Utilities Company,balancing_authority,MIDW,Eastern,America/New_York,False,True
+MIDA,Mid-Atlantic,region,US48,Eastern,America/New_York,False,True
+MIDW,Midwest,region,US48,Eastern,America/New_York,False,True
+MISO,"Midcontinent Independent System Operator, Inc.",balancing_authority,MIDW,Eastern,America/New_York,False,True
+NE,New England,region,US48,Eastern,America/New_York,False,True
+NEVP,Nevada Power Company,balancing_authority,NW,Pacific,America/Los_Angeles,False,True
+NSB,Utilities Commission of New Smyrna Beach,balancing_authority,FLA,Eastern,America/New_York,False,False
+NW,Northwest,region,US48,Mountain,America/Denver,False,True
+NWMT,NorthWestern Corporation,balancing_authority,NW,Mountain,America/Denver,False,True
+NY,New York,region,US48,Eastern,America/New_York,False,True
+NYIS,New York Independent System Operator,balancing_authority,NY,Eastern,America/New_York,False,True
+OVEC,Ohio Valley Electric Corporation,balancing_authority,MIDA,Eastern,America/New_York,False,False
+PACE,PacifiCorp East,balancing_authority,NW,Mountain,America/Denver,False,True
+PACW,PacifiCorp West,balancing_authority,NW,Pacific,America/Los_Angeles,False,True
+PGE,Portland General Electric Company,balancing_authority,NW,Pacific,America/Los_Angeles,False,True
+PJM,"PJM Interconnection, LLC",balancing_authority,MIDA,Eastern,America/New_York,False,True
+PNM,Public Service Company of New Mexico,balancing_authority,SW,Arizona,America/Phoenix,False,True
+PSCO,Public Service Company of Colorado,balancing_authority,NW,Mountain,America/Denver,False,True
+PSEI,"Puget Sound Energy, Inc.",balancing_authority,NW,Pacific,America/Los_Angeles,False,True
+SC,South Carolina Public Service Authority,balancing_authority,CAR,Eastern,America/New_York,False,True
+SCEG,"Dominion Energy South Carolina, Inc.",balancing_authority,CAR,Eastern,America/New_York,False,True
+SCL,Seattle City Light,balancing_authority,NW,Pacific,America/Los_Angeles,False,True
+SE,Southeast,region,US48,Central,America/Chicago,False,True
+SEC,Seminole Electric Cooperative,balancing_authority,FLA,Eastern,America/New_York,False,True
+SEPA,Southeastern Power Administration,balancing_authority,SE,Central,America/Chicago,True,True
+SIKE,Sikeston Board Of Municipal Utilities,balancing_authority,MIDW,Central,America/Chicago,True,True
+SOCO,"Southern Company Services, Inc. - Trans",balancing_authority,SE,Central,America/Chicago,False,True
+SPA,Southwestern Power Administration,balancing_authority,CENT,Central,America/Chicago,False,True
+SRP,Salt River Project Agricultural Improvement and Power District,balancing_authority,SW,Arizona,America/Phoenix,False,True
+SW,Southwest,region,US48,Arizona,America/Phoenix,False,True
+SWPP,Southwest Power Pool,balancing_authority,CENT,Central,America/Chicago,False,True
+SWPW,Southwest Power Pool West Balancing Authority Area,balancing_authority,NW,Central,America/Chicago,False,True
+TAL,City of Tallahassee,balancing_authority,FLA,Eastern,America/New_York,False,True
+TEC,Tampa Electric Company,balancing_authority,FLA,Eastern,America/New_York,False,True
+TEN,Tennessee,region,US48,Central,America/Chicago,False,True
+TEPC,Tucson Electric Power,balancing_authority,SW,Arizona,America/Phoenix,False,True
+TEX,Texas,region,US48,Central,America/Chicago,False,True
+TIDC,Turlock Irrigation District,balancing_authority,CAL,Pacific,America/Los_Angeles,False,True
+TPWR,"City of Tacoma, Department of Public Utilities, Light Division",balancing_authority,NW,Pacific,America/Los_Angeles,False,True
+TVA,Tennessee Valley Authority,balancing_authority,TEN,Central,America/Chicago,False,True
+US48,United States Lower 48,country,,Eastern,America/New_York,False,True
+WACM,Western Area Power Administration - Rocky Mountain Region,balancing_authority,NW,Arizona,America/Phoenix,False,False
+WALC,Western Area Power Administration - Desert Southwest Region,balancing_authority,SW,Arizona,America/Phoenix,False,True
+WAUE,Western Area Power Administration - Upper Great Plains East,balancing_authority,NW,Mountain,America/Denver,False,False
+WAUW,Western Area Power Administration - Upper Great Plains West,balancing_authority,NW,Mountain,America/Denver,False,False
+WWA,"NaturEner Wind Watch, LLC",balancing_authority,NW,Mountain,America/Denver,True,False
+YAD,"Alcoa Power Generating, Inc. - Yadkin Division",balancing_authority,CAR,Eastern,America/New_York,True,True

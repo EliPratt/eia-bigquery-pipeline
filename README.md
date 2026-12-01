@@ -11,14 +11,14 @@ The full plan is in the Grid Demand Pipeline Plan doc.
 | `terraform/` | Bucket, BigQuery datasets, service account, secret, image registry, budget alert; ingest job + scheduler; `raw.eia_demand` table | 1, 2, 3 |
 | `terraform/schemas/` | Table schemas, shared by Terraform and checked by the ingest tests | 3 |
 | `ingest/` | Cloud Run job that pulls an EIA time window, writes NDJSON to GCS and loads it into `raw.eia_demand` | 2, 3 |
-| `dbt/` | Staging and mart models, tests, region-to-station seed | 4, 6 |
+| `dbt/` | Staging view, incremental `marts.fct_hourly_demand`, tests, `ref.eia_regions` and region-to-station seeds | 4, 6 |
 
 ## Status
 
-- [x] Phase 1 scaffold: Terraform written, not yet applied
-- [x] Phase 2: EIA fetch with paging and retries, Cloud Run job + Scheduler in Terraform (not yet run against the live API)
-- [x] Phase 3: GCS to `raw.eia_demand` load, replace-by-file so reruns don't double rows (not yet run against GCP)
-- [ ] Phase 4: dbt staging + MERGE mart
+- [x] Phase 1: Terraform applied
+- [x] Phase 2: EIA fetch with paging and retries, Cloud Run job + hourly Scheduler, live since 2026-12-01
+- [x] Phase 3: GCS to `raw.eia_demand` load, replace-by-file so reruns don't double rows
+- [x] Phase 4: dbt staging view + incremental MERGE mart, run by hand for now (where it runs on a schedule is still open)
 - [ ] Phase 5: backfill 2019 to now
 - [ ] Phase 6: NOAA join
 - [ ] Phase 7: forecast + dashboard
@@ -83,10 +83,31 @@ Run the same execute command again: `n_rows` should not change. That confirms a 
 
 If the load fails on an unknown field, EIA's response has a column the schema doesn't. Add it to `terraform/schemas/eia_demand.json`, `terraform apply`, and rerun.
 
+## Run dbt
+
+```bash
+cd dbt && cp profiles.yml.example profiles.yml
+```
+
+```bash
+GOOGLE_CLOUD_PROJECT=eia-grid-pipeline dbt build --profiles-dir .
+```
+
+`dbt build` loads the seeds, rebuilds `staging.stg_eia_demand`, MERGEs the last 3 days of ingest windows into `marts.fct_hourly_demand` and runs the tests. Running it twice in a row changes nothing.
+
+The mart only re-reads recent windows. Two cases need more:
+
+- dbt missed more than a day of runs: `dbt build --profiles-dir . --vars '{lookback_days: 30}'`
+- A backfill or a manual rerun of an old window: `dbt build --profiles-dir . --full-refresh -s fct_hourly_demand`
+
+`fct_hourly_demand` holds balancing authorities, regions and `US48` side by side. Join `ref.eia_regions` and filter on `region_type` before summing, or you double-count.
+
+`ref.eia_regions` comes from the BAs and Regions sheets of EIA's [EIA930_Reference_Tables.xlsx](https://www.eia.gov/electricity/930-content/EIA930_Reference_Tables.xlsx). If a new region code shows up, the `relationships` tests fail; add the code from that file.
+
 ## Local development
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate && pip install -r ingest/requirements.txt pytest ruff
+python3 -m venv .venv && source .venv/bin/activate && pip install -r ingest/requirements.txt -r dbt/requirements.txt pytest ruff
 ```
 
 ```bash

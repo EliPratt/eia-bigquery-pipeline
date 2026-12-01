@@ -8,7 +8,7 @@ The full plan is in the Grid Demand Pipeline Plan doc.
 
 | Path | What it is | Built in phase |
 | --- | --- | --- |
-| `terraform/` | Bucket, BigQuery datasets, service account, secret, image registry, budget alert; ingest job + scheduler; `raw.eia_demand` table | 1, 2, 3 |
+| `terraform/` | Bucket, BigQuery datasets, service account, secret, image registry, budget alert; ingest job + scheduler; `raw.eia_demand` table; dbt job + scheduler | 1, 2, 3, 4 |
 | `terraform/schemas/` | Table schemas, shared by Terraform and checked by the ingest tests | 3 |
 | `ingest/` | Cloud Run job that pulls an EIA time window, writes NDJSON to GCS and loads it into `raw.eia_demand` | 2, 3 |
 | `dbt/` | Staging view, incremental `marts.fct_hourly_demand`, tests, `ref.eia_regions` and region-to-station seeds | 4, 6 |
@@ -18,7 +18,7 @@ The full plan is in the Grid Demand Pipeline Plan doc.
 - [x] Phase 1: Terraform applied
 - [x] Phase 2: EIA fetch with paging and retries, Cloud Run job + hourly Scheduler, live since 2026-12-01
 - [x] Phase 3: GCS to `raw.eia_demand` load, replace-by-file so reruns don't double rows
-- [x] Phase 4: dbt staging view + incremental MERGE mart, run by hand for now (where it runs on a schedule is still open)
+- [x] Phase 4: dbt staging view + incremental MERGE mart, run hourly by the `dbt-build` Cloud Run job (minute 45, UTC)
 - [ ] Phase 5: backfill 2019 to now
 - [ ] Phase 6: NOAA join
 - [ ] Phase 7: forecast + dashboard
@@ -103,6 +103,28 @@ The mart only re-reads recent windows. Two cases need more:
 `fct_hourly_demand` holds balancing authorities, regions and `US48` side by side. Join `ref.eia_regions` and filter on `region_type` before summing, or you double-count.
 
 `ref.eia_regions` comes from the BAs and Regions sheets of EIA's [EIA930_Reference_Tables.xlsx](https://www.eia.gov/electricity/930-content/EIA930_Reference_Tables.xlsx). If a new region code shows up, the `relationships` tests fail; add the code from that file.
+
+## Deploy the dbt job
+
+The hourly run happens in the `dbt-build` Cloud Run job, 30 minutes after ingest. The image bakes in the dbt project, so any model change needs a new image. Build and push it (new tag each time):
+
+```bash
+gcloud builds submit dbt --tag us-central1-docker.pkg.dev/$GOOGLE_CLOUD_PROJECT/grid-pipeline/dbt:v1
+```
+
+Set `dbt_image` in `terraform.tfvars` to that URI, then `terraform apply`. The job runs as the pipeline service account; the profile's `oauth` method picks it up, so there is no key file.
+
+Run it by hand:
+
+```bash
+gcloud run jobs execute dbt-build --region us-central1 --wait
+```
+
+Job args replace the default `build` command, so the catch-up and full-refresh runs above work too:
+
+```bash
+gcloud run jobs execute dbt-build --region us-central1 --wait --args="build,--full-refresh,-s,fct_hourly_demand"
+```
 
 ## Local development
 

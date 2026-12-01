@@ -3,5 +3,7 @@ project_id         = "your-gcp-project-id"
 billing_account_id = "XXXXXX-XXXXXX-XXXXXX"
 # Set after the first image push (phase 2):
 # ingest_image      = "us-central1-docker.pkg.dev/your-gcp-project-id/grid-pipeline/ingest:v1"
+# Set after the first dbt image push (phase 4):
+# dbt_image         = "us-central1-docker.pkg.dev/your-gcp-project-id/grid-pipeline/dbt:v1"
 # region            = "us-central1"
 # budget_amount_usd = 10

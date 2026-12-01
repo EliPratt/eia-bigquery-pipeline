@@ -51,10 +51,11 @@ resource "google_cloud_run_v2_job" "ingest" {
   depends_on = [google_secret_manager_secret_iam_member.pipeline_reads_key]
 }
 
-# Scheduler runs as its own identity that can only start this one job.
+# Scheduler runs as its own identity that can only start the pipeline's jobs
+# (this one and dbt-build in dbt.tf).
 resource "google_service_account" "scheduler" {
   account_id   = "grid-scheduler"
-  display_name = "Triggers the EIA ingest job"
+  display_name = "Triggers the pipeline's Cloud Run jobs"
 }
 
 resource "google_cloud_run_v2_job_iam_member" "scheduler_runs_ingest" {

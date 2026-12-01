@@ -38,6 +38,18 @@ variable "ingest_schedule" {
   default     = "15 * * * *"
 }
 
+variable "dbt_image" {
+  description = "Full image URI for the dbt job. Leave empty until the image is pushed."
+  type        = string
+  default     = ""
+}
+
+variable "dbt_schedule" {
+  description = "Cron (UTC) for the dbt job. Minute 45 gives the minute-15 ingest time to load."
+  type        = string
+  default     = "45 * * * *"
+}
+
 variable "raw_retention_days" {
   description = "Days before raw files move to Coldline storage."
   type        = number

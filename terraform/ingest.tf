@@ -41,7 +41,7 @@ resource "google_cloud_run_v2_job" "ingest" {
         resources {
           limits = {
             cpu    = "1"
-            memory = "512Mi"
+            memory = "2Gi" # a monthly backfill window peaks near 500 MB in memory
           }
         }
       }

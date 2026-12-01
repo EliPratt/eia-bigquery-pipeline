@@ -1,6 +1,6 @@
 # Phase 3: the raw landing table the ingest job loads into.
 # Every pull is kept (about 48 copies of each hour), which doubles as a history
-# of EIA's revisions. Staging keeps the latest copy. See DECISIONS.md #12.
+# of EIA's revisions. Staging keeps the latest copy.
 
 resource "google_bigquery_table" "eia_demand" {
   dataset_id  = google_bigquery_dataset.layers["raw"].dataset_id

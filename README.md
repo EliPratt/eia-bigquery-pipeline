@@ -2,7 +2,7 @@
 
 Hourly US electricity demand from the EIA API, landed in GCS, loaded into BigQuery, joined with NOAA weather, modeled in dbt and forecast with BigQuery ML.
 
-The full plan is in the Grid Demand Pipeline Plan doc. Design choices are in [DECISIONS.md](DECISIONS.md).
+The full plan is in the Grid Demand Pipeline Plan doc.
 
 ## Layout
 

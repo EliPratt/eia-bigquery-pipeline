@@ -76,7 +76,7 @@ resource "google_cloud_scheduler_job" "ingest_hourly" {
     retry_count = 1
   }
 
-  # No args: the job pulls the trailing 48 hours (see DECISIONS.md #4).
+  # No args: the job pulls the trailing 48 hours.
   http_target {
     http_method = "POST"
     uri         = "https://run.googleapis.com/v2/projects/${var.project_id}/locations/${var.region}/jobs/${google_cloud_run_v2_job.ingest[0].name}:run"

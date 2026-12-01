@@ -8,7 +8,7 @@ The full plan is in the Grid Demand Pipeline Plan doc.
 
 | Path | What it is | Built in phase |
 | --- | --- | --- |
-| `terraform/` | Bucket, BigQuery datasets, service account, secret, image registry, budget alert; ingest job + scheduler; `raw.eia_demand` table; dbt job + scheduler | 1, 2, 3, 4 |
+| `terraform/` | Bucket, BigQuery datasets, service account, secret, image registry, budget alert; ingest job + scheduler; `raw.eia_demand` table; dbt job + scheduler; job failure alert | 1, 2, 3, 4 |
 | `terraform/schemas/` | Table schemas, shared by Terraform and checked by the ingest tests | 3 |
 | `ingest/` | Cloud Run job that pulls an EIA time window, writes NDJSON to GCS and loads it into `raw.eia_demand` | 2, 3 |
 | `dbt/` | Staging view, incremental `marts.fct_hourly_demand`, tests, `ref.eia_regions` and region-to-station seeds | 4, 6 |
@@ -114,17 +114,25 @@ gcloud builds submit dbt --tag us-central1-docker.pkg.dev/$GOOGLE_CLOUD_PROJECT/
 
 Set `dbt_image` in `terraform.tfvars` to that URI, then `terraform apply`. The job runs as the pipeline service account; the profile's `oauth` method picks it up, so there is no key file.
 
+With no args, the job runs `dbt build` and then `dbt source freshness` (see `dbt/run.sh`). It fails if either does, so a stalled ingest (`raw.eia_demand` more than 12 hours old) fails the job too.
+
 Run it by hand:
 
 ```bash
 gcloud run jobs execute dbt-build --region us-central1 --wait
 ```
 
-Job args replace the default `build` command, so the catch-up and full-refresh runs above work too:
+Any args go straight to dbt instead, with no freshness check, so the catch-up and full-refresh runs above work too:
 
 ```bash
 gcloud run jobs execute dbt-build --region us-central1 --wait --args="build,--full-refresh,-s,fct_hourly_demand"
 ```
+
+## Alerts
+
+Set `alert_email` in `terraform.tfvars` and `terraform apply`. Any failed execution of `eia-ingest` or `dbt-build` (after its one retry) emails that address. There's one incident per job, and it closes itself after an hour with no failures.
+
+A single failed ingest usually needs nothing: the next run re-pulls 48 hours. Two or more in a row, or a dbt freshness error, means ingest is stuck.
 
 ## Local development
 

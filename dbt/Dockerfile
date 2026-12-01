@@ -11,6 +11,6 @@ COPY . .
 RUN cp profiles.yml.example profiles.yml
 ENV DBT_PROFILES_DIR=/app
 
-# Cloud Run job args replace CMD, e.g. --args=build,--full-refresh,-s,fct_hourly_demand
-ENTRYPOINT ["dbt"]
-CMD ["build"]
+# No args: build + source freshness. Args go straight to dbt (see run.sh).
+RUN chmod +x run.sh
+ENTRYPOINT ["/app/run.sh"]

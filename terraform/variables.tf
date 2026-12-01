@@ -50,6 +50,12 @@ variable "dbt_schedule" {
   default     = "45 * * * *"
 }
 
+variable "alert_email" {
+  description = "Email for pipeline job failure alerts. Leave empty to skip the alert."
+  type        = string
+  default     = ""
+}
+
 variable "raw_retention_days" {
   description = "Days before raw files move to Coldline storage."
   type        = number

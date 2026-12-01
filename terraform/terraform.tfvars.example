@@ -7,3 +7,5 @@ billing_account_id = "XXXXXX-XXXXXX-XXXXXX"
 # dbt_image         = "us-central1-docker.pkg.dev/your-gcp-project-id/grid-pipeline/dbt:v1"
 # region            = "us-central1"
 # budget_amount_usd = 10
+# Email for job failure alerts (empty skips the alert):
+# alert_email       = "you@example.com"

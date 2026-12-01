@@ -7,6 +7,7 @@ locals {
     "secretmanager.googleapis.com",
     "artifactregistry.googleapis.com",
     "billingbudgets.googleapis.com",
+    "monitoring.googleapis.com",
   ]
 
   datasets = {
